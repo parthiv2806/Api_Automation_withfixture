@@ -1,15 +1,16 @@
-import { test, expect } from "@playwright/test";
+import { test } from "../fixtures/apifixtures";
 import { Create_booking } from "../services/bookingServices";
 import { CreateBooking } from "../payload/bookingPayload";
 import { Get_booking } from "../services/getbookingService";
 import { Partial_update } from "../services/partalupdateServices";
-import { GenerateToken } from "../utls/tokenManager";
+// import { GenerateToken } from "../utls/tokenManager";
 import { PartialUpdate } from "../payload/partialPayload";
 import { Full_update } from "../services/fullupdateService";
 import { Fullupdate } from "../payload/fullupdatePayload";
 import { Delete } from "../services/deletebookingServices";
+import { expect } from "@playwright/test";
 
-test("Booking_FLow", async ({ request }) => {
+test("Booking_FLow", async ({ request, token }) => {
   // Create the Booking
   const response = await Create_booking(request, CreateBooking);
   expect(response.status()).toBe(200);
@@ -45,7 +46,7 @@ test("Booking_FLow", async ({ request }) => {
 
   //partial update
 
-  const token = await GenerateToken(request);
+  // const token = await GenerateToken(request);
   const response1 = await Partial_update(
     request,
     bookingId,
@@ -76,14 +77,14 @@ test("Booking_FLow", async ({ request }) => {
   expect(fullupdate.additionalneeds).toBe(Fullupdate.additionalneeds);
 
   // Delete API
-const response3 = await Delete(request, bookingId, token);
+  const response3 = await Delete(request, bookingId, token);
 
-expect(response3.status()).toBe(201);
+  expect(response3.status()).toBe(201);
 
-const deleteBody = await response3.text();
-expect(deleteBody).toBe("Created");
+  const deleteBody = await response3.text();
+  expect(deleteBody).toBe("Created");
 
-// Verify booking is deleted
-const getDeletedBooking = await Get_booking(request, bookingId);
-expect(getDeletedBooking.status()).toBe(404);
+  // Verify booking is deleted
+  const getDeletedBooking = await Get_booking(request, bookingId);
+  expect(getDeletedBooking.status()).toBe(404);
 });
