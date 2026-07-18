@@ -5,6 +5,8 @@ import { Get_booking } from "../services/getbookingService";
 import { Partial_update } from "../services/partalupdateServices";
 import { GenerateToken } from "../utls/tokenManager";
 import { PartialUpdate } from "../payload/partialPayload";
+import { Full_update } from "../services/fullupdateService";
+import { Fullupdate } from "../payload/fullupdatePayload";
 
 test("Booking_FLow", async ({ request }) => {
   // Create the Booking
@@ -54,4 +56,21 @@ test("Booking_FLow", async ({ request }) => {
   const partialBody = await response1.json();
   console.log(partialBody);
   expect(partialBody.firstname).toBe(PartialUpdate.firstname);
+
+  //Fullupdate
+  const response2 = await Full_update(request, bookingId, token, Fullupdate);
+  expect(response2.status()).toBe(200);
+
+  const fullupdate = await response2.json();
+  console.log(fullupdate);
+  expect(fullupdate.firstname).toBe(Fullupdate.firstname);
+  expect(fullupdate.lastname).toBe(Fullupdate.lastname);
+  expect(fullupdate.totalprice).toBe(Fullupdate.totalprice);
+  expect(fullupdate.depositpaid).toBe(Fullupdate.depositpaid);
+  expect(fullupdate.firstname).toBe(Fullupdate.firstname);
+  expect(fullupdate.bookingdates.checkin).toBe(Fullupdate.bookingdates.checkin);
+  expect(fullupdate.bookingdates.checkout).toBe(
+    Fullupdate.bookingdates.checkout,
+  );
+  expect(fullupdate.additionalneeds).toBe(Fullupdate.additionalneeds);
 });
