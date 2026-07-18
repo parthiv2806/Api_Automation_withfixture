@@ -7,6 +7,7 @@ import { GenerateToken } from "../utls/tokenManager";
 import { PartialUpdate } from "../payload/partialPayload";
 import { Full_update } from "../services/fullupdateService";
 import { Fullupdate } from "../payload/fullupdatePayload";
+import { Delete } from "../services/deletebookingServices";
 
 test("Booking_FLow", async ({ request }) => {
   // Create the Booking
@@ -73,4 +74,16 @@ test("Booking_FLow", async ({ request }) => {
     Fullupdate.bookingdates.checkout,
   );
   expect(fullupdate.additionalneeds).toBe(Fullupdate.additionalneeds);
+
+  // Delete API
+const response3 = await Delete(request, bookingId, token);
+
+expect(response3.status()).toBe(201);
+
+const deleteBody = await response3.text();
+expect(deleteBody).toBe("Created");
+
+// Verify booking is deleted
+const getDeletedBooking = await Get_booking(request, bookingId);
+expect(getDeletedBooking.status()).toBe(404);
 });
